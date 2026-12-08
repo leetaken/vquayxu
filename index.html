@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IT MASTER – Vòng Quay Đặc Quyền</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg1:#070b3a;--bg2:#2b0a63;--cy:#22e6ff;--pu:#b44dff;--go:#ffd23f;--bl:#2f5bff;--tx:#f2f4ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Be Vietnam Pro','Segoe UI',Arial,sans-serif;color:var(--tx);background:radial-gradient(circle at 20% 10%,#1e3cff55,transparent 45%),radial-gradient(circle at 85% 90%,#b44dff55,transparent 45%),linear-gradient(135deg,var(--bg1),var(--bg2));overflow:hidden}
+h1,h2,h3,.disp{font-family:'Baloo 2','Be Vietnam Pro','Segoe UI',Arial,sans-serif;margin:0}
+#app{display:grid;grid-template-rows:auto 1fr;height:100vh;padding:10px 14px;gap:10px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header .t{flex:1;min-width:220px}
+header h1{font-size:clamp(22px,3.2vw,40px);font-weight:800;background:linear-gradient(90deg,var(--cy),var(--go) 55%,#ff6bd6);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+header small{opacity:.85;font-size:clamp(11px,1.2vw,15px)}
+.btn{font:700 14px 'Be Vietnam Pro','Segoe UI',Arial,sans-serif;border:0;border-radius:14px;padding:9px 14px;color:#fff;cursor:pointer;background:var(--bl);box-shadow:0 5px 0 #1a2f99,0 8px 14px #0006;transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #1a2f99}
+.btn.g{background:#ffb800;color:#3a2300;box-shadow:0 5px 0 #b37700,0 8px 14px #0006}
+.btn.p{background:var(--pu);box-shadow:0 5px 0 #6a1fb0,0 8px 14px #0006}
+.btn.r{background:#ff4d6d;box-shadow:0 5px 0 #a8213c,0 8px 14px #0006}
+.btn.s{padding:5px 9px;font-size:12px;border-radius:10px;box-shadow:0 3px 0 #1a2f99}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+main{display:grid;grid-template-columns:270px 1fr 340px;gap:12px;min-height:0}
+.pan{background:#0d1458aa;border:2px solid #22e6ff55;border-radius:20px;padding:12px;backdrop-filter:blur(6px);box-shadow:0 0 24px #22e6ff22 inset,0 10px 30px #0006;display:flex;flex-direction:column;min-height:0}
+.pan h3{font-size:20px;color:var(--cy);margin-bottom:6px}
+input,textarea,select{font:inherit;color:var(--tx);background:#0a0f45;border:2px solid #3b4cff88;border-radius:10px;padding:7px 10px;width:100%}
+input:focus,textarea:focus{outline:none;border-color:var(--cy)}
+.list{overflow:auto;flex:1;margin-top:8px;display:flex;flex-direction:column;gap:6px;padding-right:3px}
+.st{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#ffffff12;cursor:pointer;border:2px solid transparent}
+.st:hover{background:#ffffff22}.st.on{border-color:var(--go);background:#ffd23f22}
+.st b{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st i{font-style:normal;color:var(--go);font-weight:700;font-size:13px;white-space:nowrap}
+.stage{align-items:center;justify-content:center;position:relative;text-align:center}
+.say{font:800 clamp(16px,2.2vw,28px) 'Baloo 2','Segoe UI',sans-serif;color:var(--go);text-shadow:0 0 14px #ffd23f88;min-height:1.4em;margin-bottom:6px}
+.wheelbox{position:relative;width:min(100%,calc(100vh - 230px));aspect-ratio:1;max-width:640px}
+#wheel{width:100%;height:100%;filter:drop-shadow(0 0 22px #22e6ffaa) drop-shadow(0 12px 14px #0008)}
+.ptr{position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:0;height:0;border:20px solid transparent;border-top:44px solid var(--go);border-bottom:0;filter:drop-shadow(0 4px 4px #000a);z-index:3}
+#go{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:23%;aspect-ratio:1;border-radius:50%;border:5px solid #fff;background:radial-gradient(circle at 35% 30%,#fff3a0,#ffb800 55%,#d97a00);color:#4a2500;font:800 clamp(11px,1.9vw,22px) 'Baloo 2',sans-serif;line-height:1;cursor:pointer;box-shadow:0 6px 0 #a35a00,0 0 26px #ffd23faa;z-index:4}
+#go:active{transform:translate(-50%,-44%)}
+#go[disabled]{filter:grayscale(.7);cursor:not-allowed}
+.big{font:800 clamp(26px,3.6vw,46px) 'Baloo 2',sans-serif;line-height:1.05;word-break:break-word}
+.stat{display:flex;gap:8px;margin:8px 0}
+.stat div{flex:1;background:#ffffff14;border-radius:14px;padding:6px;text-align:center}
+.stat b{display:block;font:800 30px 'Baloo 2',sans-serif;color:var(--go)}
+.stat span{font-size:12px;opacity:.85}
+.badge{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:700;font-size:13px;border:2px solid;background:#0006}
+.row{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;margin:8px 0 4px}.tabs .btn{flex:1;padding:6px;font-size:13px}.tabs .btn.off{background:#2a3180;box-shadow:0 3px 0 #161c5a}
+.rk,.hs{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:#ffffff10;font-size:13px}
+.rk b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk i{font-style:normal;color:var(--go);font-weight:700}
+.hs{display:block}.hs small{opacity:.7;display:block}
+#note{color:#ff9fb1;font-weight:700;min-height:1.2em;font-size:14px}
+.ov{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
+.ov.on{display:flex}
+.box{background:linear-gradient(160deg,#16206e,#3a0f80);border:3px solid var(--go);border-radius:24px;padding:22px;max-width:520px;width:100%;text-align:center;box-shadow:0 0 50px #ffd23f88;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.box.w{max-width:900px;max-height:92vh;overflow:auto;text-align:left}
+.pz{font:800 clamp(30px,5vw,54px) 'Baloo 2',sans-serif;color:var(--go);text-shadow:0 0 18px #ffd23f}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px;border-bottom:1px solid #fff2;text-align:left}
+td input{padding:4px 6px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:99}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111a6b;border:2px solid var(--cy);padding:10px 18px;border-radius:14px;z-index:120;display:none;max-width:90%;font-weight:700}
+.pg{border:1px solid #fff3;border-radius:12px;padding:8px;margin:6px 0;display:grid;grid-template-columns:50px 1fr 90px;gap:6px}
+@media(max-width:1000px){body{overflow:auto}#app{height:auto}main{grid-template-columns:1fr}.wheelbox{width:min(100%,92vw)}.list{max-height:240px}}
+@media(prefers-reduced-motion:reduce){.box{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="t"><h1>🎮 IT MASTER – VÒNG QUAY ĐẶC QUYỀN</h1><small>Học giỏi Tin học – Tích xu đổi đặc quyền! • 5 xu = 1 lượt quay</small></div>
+ <button class="btn p" id="bMusic" onclick="tgl('music')">🎵 Nhạc</button>
+ <button class="btn p" id="bFx" onclick="tgl('fx')">✨ Hiệu ứng</button>
+ <button class="btn" onclick="fs()">⛶ Toàn màn hình</button>
+ <button class="btn g" onclick="openT()">⚙️ Giáo viên</button>
+</header>
+<main>
+ <section class="pan"><h3>👥 Học sinh</h3>
+  <input id="q" placeholder="🔍 Tìm theo tên..." oninput="renderList()">
+  <div class="list" id="list"></div></section>
+ <section class="pan stage">
+  <div class="say" id="say">IT MASTER đã sẵn sàng!</div>
+  <div class="wheelbox"><div class="ptr"></div><canvas id="wheel" width="800" height="800"></canvas>
+   <button id="go" onclick="spin()">QUAY<br>NGAY</button></div>
+ </section>
+ <section class="pan"><div id="sel"></div>
+  <div class="tabs"><button class="btn" id="t1" onclick="tab(1)">🏆 Xếp hạng</button><button class="btn off" id="t2" onclick="tab(2)">📜 Lịch sử</button></div>
+  <div class="list" id="side"></div></section>
+</main>
+</div>
+
+<div class="ov" id="res"><div class="box"><div class="disp" style="font-size:30px">🎉 CHÚC MỪNG!</div>
+ <div class="big" id="rN" style="margin:8px 0"></div><div>ĐÃ MỞ KHÓA ĐẶC QUYỀN:</div>
+ <div class="pz" id="rP"></div><p id="rD" style="opacity:.9"></p>
+ <div class="row" style="justify-content:center"><button class="btn g" onclick="confirmPrize()">✔ XÁC NHẬN ĐÃ NHẬN THƯỞNG</button><button class="btn" onclick="closeRes()">Đóng</button></div></div></div>
+
+<div class="ov" id="tch"><div class="box w">
+ <div class="row"><h2 style="flex:1">⚙️ Bảng điều khiển giáo viên</h2><button class="btn r s" onclick="$('#tch').classList.remove('on')">✖ Đóng</button></div>
+ <div class="tabs"><button class="btn" onclick="tt(1)">👥 Học sinh & xu</button><button class="btn off" onclick="tt(2)">🎁 Phần thưởng</button><button class="btn off" onclick="tt(3)">💾 Dữ liệu</button></div>
+ <div id="T1"><div class="row"><div style="flex:1;min-width:200px"><textarea id="names" rows="3" placeholder="Nhập mỗi học sinh một dòng..."></textarea></div>
+  <button class="btn g" onclick="addNames()">➕ Thêm danh sách</button></div>
+  <div class="row"><input type="file" id="file" accept=".xlsx,.xls,.csv,.txt" style="flex:1" onchange="imp(this)"><small>Tải .xlsx/.xls/.csv (cột tên học sinh). Không có Internet: dùng .csv.</small></div>
+  <div class="row"><label><input type="checkbox" style="width:auto" onchange="document.querySelectorAll('.ck').forEach(c=>c.checked=this.checked)"> Chọn tất cả</label>
+  <input id="bAmt" type="number" min="1" value="1" style="width:80px"><button class="btn s" onclick="bulk(1)">+ Cộng cho đã chọn</button><button class="btn s r" onclick="bulk(-1)">− Trừ đã chọn</button></div>
+  <div id="tbl"></div></div>
+ <div id="T2" style="display:none"><p>Sửa tên, mô tả, số xu thưởng. Ô "Lượt" = tặng thêm 1 lượt quay. Đặc quyền cần giáo viên phê duyệt, không phạt hay gây áp lực.</p><div id="pgs"></div><button class="btn r s" onclick="defPrizes()">↺ Khôi phục mặc định</button></div>
+ <div id="T3" style="display:none"><div class="row"><button class="btn g" onclick="exp()">📤 Xuất dữ liệu Excel</button>
+  <button class="btn r" onclick="resetTerm()">🔄 Học kỳ mới (xóa xu, giữ danh sách)</button><button class="btn r" onclick="wipe()">🗑 Xóa toàn bộ dữ liệu</button></div>
+  <p>Hoàn lượt quay khi lỗi: mở tab 📜 Lịch sử, bấm "↩ Hoàn lượt" ở lượt quay tương ứng.</p></div>
+</div></div>
+<canvas id="fx"></canvas><div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),K='itmaster_v1';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF=[
+['👑','VUA TIN HỌC','Được chọn trò chơi khởi động cho cả lớp.',0,0],
+['🎮','GAME MASTER','Được chọn một trò chơi học tập trong tiết học.',0,0],
+['🪑','GHẾ VIP','Được chọn vị trí ngồi yêu thích trong một tiết.',0,0],
+['🎵','DJ LỚP HỌC','Được chọn một bài nhạc khởi động phù hợp.',0,0],
+['⭐','SIÊU SAO','Nhận thêm 5 xu.',5,0],
+['🎁','HỘP BÍ ẨN','Nhận phần quà bất ngờ từ giáo viên.',0,0],
+['🧑‍🏫','TRỢ GIẢNG NHÍ','Được hỗ trợ giáo viên trong một hoạt động.',0,0],
+['🛡️','KHIÊN BẢO VỆ','Được bỏ qua một câu hỏi kiểm tra miệng không lấy điểm.',0,0],
+['🔄','ĐỔI LƯỢT','Được quay thêm một lượt miễn phí.',0,1],
+['💎','KHO BÁU','Nhận thêm 10 xu.',10,0],
+['🎨','NHÀ THIẾT KẾ','Được chọn chủ đề hình nền máy tính thực hành.',0,0],
+['🍀','MAY MẮN','Nhận một phần quà bí mật.',0,0]].map(a=>({i:a[0],n:a[1],d:a[2],b:a[3],f:a[4]}));
+const LV=[{n:'Tân binh công nghệ',i:'🥉',m:0,c:'#e59a5a'},{n:'Nhà khám phá số',i:'🥈',m:10,c:'#d5deea'},{n:'Cao thủ Tin học',i:'🥇',m:30,c:'#ffd23f'},{n:'Pháp sư công nghệ',i:'💎',m:60,c:'#22e6ff'},{n:'Huyền thoại IT MASTER',i:'👑',m:100,c:'#ff6bd6'}];
+const COL=['#2f5bff','#b44dff','#22e6ff','#ff4fa3','#ffb800','#1fd18b'];
+let S=load(),spinning=false,rot=0,glow=-1,pend=null,tabNo=1;
+function load(){try{const d=JSON.parse(localStorage.getItem(K));if(d&&d.students){d.prizes=d.prizes&&d.prizes.length==12?d.prizes:DEF.map(p=>({...p}));return d}}catch(e){}return{students:[],history:[],prizes:DEF.map(p=>({...p})),fx:true,music:false,sel:null}}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Không lưu được dữ liệu trình duyệt!')}}
+const cur=()=>S.students.find(s=>s.id===S.sel);
+const lv=s=>{let r=LV[0];LV.forEach(l=>{if(s.total>=l.m)r=l});return r};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function log(s,type,txt,x){const e={id:uid(),t:Date.now(),sid:s.id,name:s.name,type,txt,done:false,rest:false,b:0,f:0,...x};S.history.unshift(e);return e}
+function toast(m,ms=3200){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',ms)}
+function say(m){$('#say').textContent=m}
+/* ---------- âm thanh ---------- */
+let AC=null,mTimer=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=='suspended')AC.resume();return AC}
+function beep(f,d=.12,ty='sine',v=.12,delay=0){if(!S.fx)return;const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+delay;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d)}
+function fanfare(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>beep(f,.25,'triangle',.16,i*.13))}
+const NOTES=[262,330,392,440,392,330,294,349,440,523,440,349];let ni=0;
+function music(){clearInterval(mTimer);if(!S.music)return;ac();mTimer=setInterval(()=>{if(!S.fx)return;beep(NOTES[ni++%NOTES.length],.22,'triangle',.05)},260)}
+function tgl(k){S[k]=!S[k];save();ui();if(k=='music')music();if(k=='fx'&&!S.fx){}}
+function ui(){$('#bMusic').textContent=S.music?'🎵 Nhạc: BẬT':'🎵 Nhạc: TẮT';$('#bFx').textContent=S.fx?'✨ Hiệu ứng: BẬT':'✨ Hiệu ứng: TẮT'}
+function fs(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
+/* ---------- pháo hoa / confetti ---------- */
+const fc=$('#fx'),fx=fc.getContext('2d');let P=[],raf=0;
+function sz(){fc.width=innerWidth;fc.height=innerHeight}sz();addEventListener('resize',sz);
+function burst(x,y,n=50){const h=Math.random()*360;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=2+Math.random()*6;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,l:1,c:`hsl(${h+Math.random()*60},95%,60%)`,s:3+Math.random()*4})}run()}
+function confetti(){for(let i=0;i<110;i++)P.push({x:Math.random()*fc.width,y:-20-Math.random()*200,vx:Math.random()*4-2,vy:2+Math.random()*4,l:1.6,c:`hsl(${Math.random()*360},95%,60%)`,s:5+Math.random()*6,g:.05});run()}
+function celebrate(){if(!S.fx)return;confetti();for(let i=0;i<6;i++)setTimeout(()=>burst(fc.width*(.15+Math.random()*.7),fc.height*(.15+Math.random()*.4)),i*350)}
+function run(){if(raf)return;(function f(){fx.clearRect(0,0,fc.width,fc.height);P=P.filter(p=>p.l>0&&p.y<fc.height+30);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g||.12;p.l-=.012;fx.globalAlpha=Math.max(0,Math.min(1,p.l));fx.fillStyle=p.c;fx.fillRect(p.x,p.y,p.s,p.s)});fx.globalAlpha=1;raf=P.length?requestAnimationFrame(f):0})()}
+/* ---------- vòng quay ---------- */
+const cv=$('#wheel'),cx=cv.getContext('2d');
+function draw(){const W=cv.width,R=W/2-14,c=W/2;cx.clearRect(0,0,W,W);
+ cx.save();cx.translate(c,c);
+ cx.beginPath();cx.arc(0,0,R+12,0,6.283);cx.fillStyle='#ffd23f';cx.fill();
+ for(let i=0;i<12;i++){const a0=(i*30-90+rot)*Math.PI/180,a1=a0+Math.PI/6,p=S.prizes[i];
+  cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,R,a0,a1);cx.closePath();
+  cx.fillStyle=glow===i?'#fff6b0':COL[i%6];cx.fill();cx.lineWidth=3;cx.strokeStyle=glow===i?'#ffb800':'#ffffffcc';cx.stroke();
+  cx.save();cx.rotate(a0+Math.PI/12);cx.textAlign='right';cx.textBaseline='middle';
+  cx.font='46px "Segoe UI Emoji","Apple Color Emoji",sans-serif';cx.fillStyle='#fff';cx.fillText(p.i,R-22,0);
+  cx.font='800 21px "Baloo 2","Segoe UI",Arial,sans-serif';cx.fillStyle=glow===i?'#5a2e00':'#fff';cx.shadowColor='#0008';cx.shadowBlur=4;
+  cx.fillText(p.n.length>13?p.n.slice(0,12)+'…':p.n,R-84,0);cx.restore()}
+ cx.beginPath();cx.arc(0,0,R*.25,0,6.283);cx.fillStyle='#0b1040';cx.fill();
+ for(let i=0;i<24;i++){const a=i*Math.PI/12;cx.beginPath();cx.arc(Math.cos(a)*(R+6),Math.sin(a)*(R+6),4,0,6.283);cx.fillStyle=i%2?'#fff':'#22e6ff';cx.fill()}
+ cx.restore()}
+const N=300,TB=[0];for(let k=1;k<=N;k++){const t=k/N;TB[k]=TB[k-1]+Math.pow(1-t,2)*Math.min(1,t/.08)}
+const ease=t=>{const x=t*N,k=Math.floor(x);return k>=N?1:(TB[k]+(TB[k+1]-TB[k])*(x-k))/TB[N]};
+function spin(){
+ if(spinning)return;const s=cur();if(!s){toast('Hãy chọn một học sinh trước nhé!');return}
+ if(s.spins<1){noEnough(s);return}
+ ac();spinning=true;glow=-1;s.spins--;
+ const idx=Math.floor(Math.random()*12),pr=S.prizes[idx];
+ const e=log(s,'spin','Quay: '+pr.i+' '+pr.n,{pz:idx});pend={s,e,idx};save();render();$('#go').disabled=true;
+ say('3...');beep(520,.15);
+ setTimeout(()=>{say('2...');beep(620,.15)},800);setTimeout(()=>{say('1...');beep(720,.15)},1600);
+ setTimeout(()=>{say('QUAY!');beep(1000,.3,'square',.1);go(idx)},2400)}
+function go(idx){
+ const dur=5000+Math.random()*3000,jit=Math.random()*18-9,base=Math.ceil(rot/360)*360,target=base+360*(5+Math.floor(Math.random()*3))+(360-(idx*30+15+jit)),start=rot,t0=performance.now();let last=-1;
+ setTimeout(()=>say('Vũ trụ công nghệ đang lựa chọn người may mắn!'),600);
+ (function f(now){const t=Math.min(1,(now-t0)/dur);rot=start+(target-start)*ease(t);draw();
+  const seg=Math.floor((((rot%360)+360)%360)/30);if(seg!==last){last=seg;beep(300+t*0+ (1-t)*500,.04,'square',.06)}
+  if(t<1)requestAnimationFrame(f);else done(idx)})(t0)}
+function done(idx){
+ const{s,e}=pend,p=S.prizes[idx];
+ if(p.b>0){s.coins+=p.b;s.total+=p.b;e.b=p.b}
+ if(p.f){s.spins++;e.f=1}
+ save();render();spinning=false;$('#go').disabled=false;
+ let n=0;const iv=setInterval(()=>{glow=n%2?-1:idx;draw();if(++n>9){clearInterval(iv);glow=idx;draw()}},220);
+ say('WOW! Đặc quyền đã được mở khóa!');fanfare();celebrate();
+ $('#rN').textContent=s.name.toUpperCase();$('#rP').textContent=p.i+' '+p.n+'!';
+ $('#rD').textContent=p.d+(p.b?' (+'+p.b+' xu đã được cộng)':'')+(p.f?' (+1 lượt quay đã được cộng)':'');
+ $('#res').classList.add('on')}
+function closeRes(){$('#res').classList.remove('on');glow=-1;draw()}
+function confirmPrize(){if(pend){pend.e.done=true;save();render();toast('Đã lưu xác nhận nhận thưởng ✔')}closeRes()}
+/* ---------- xu & lượt ---------- */
+function noEnough(s){const m=s.coins<5?'Bạn chưa đủ xu rồi! Hãy tiếp tục cố gắng trong những tiết học tiếp theo nhé!':'Bạn chưa có lượt quay. Hãy đổi xu lấy lượt trước nhé!';$('#note').textContent=m;toast(m,4500)}
+function adj(sid,n,why){const s=S.students.find(x=>x.id===sid);if(!s||!n)return;
+ if(n>0){s.coins+=n;s.total+=n;log(s,'add','+'+n+' xu'+(why?' ('+why+')':''))}
+ else{const d=Math.min(-n,s.coins);if(!d)return;s.coins-=d;s.total=Math.max(0,s.total-d);log(s,'sub','−'+d+' xu')}
+ save();render();if(n>0&&S.fx){beep(880,.1,'triangle');beep(1175,.15,'triangle',.12,.1)}}
+function quick(sign){const v=Math.max(1,parseInt($('#qa').value)||1);if(!S.sel)return;adj(S.sel,sign*v)}
+function buy(all){const s=cur();if(!s)return;const k=all?Math.floor(s.coins/5):(s.coins>=5?1:0);
+ if(!k){noEnough(s);return}s.coins-=5*k;s.spins+=k;log(s,'buy','Đổi '+5*k+' xu lấy '+k+' lượt quay');save();render();
+ say('Bạn đã tích lũy đủ năng lượng để mở khóa!');beep(660,.12,'triangle');beep(990,.2,'triangle',.12,.1)}
+function restore(id){const e=S.history.find(h=>h.id===id),s=S.students.find(x=>x.id===(e&&e.sid));if(!e||!s||e.rest)return;
+ if(!confirm('Hoàn lại 1 lượt quay cho '+s.name+'?'))return;
+ s.spins+=1-(e.f||0);if(e.b){s.coins=Math.max(0,s.coins-e.b);s.total=Math.max(0,s.total-e.b)}
+ e.rest=true;e.done=false;log(s,'restore','Hoàn lại lượt quay');save();render()}
+function hdone(id){const e=S.history.find(h=>h.id===id);if(e){e.done=true;save();render()}}
+/* ---------- hiển thị ---------- */
+function pick(id){S.sel=id;save();$('#note').textContent='';if(!spinning){const s=cur();say(s&&s.spins>0?'Bạn đã tích lũy đủ năng lượng để mở khóa!':'IT MASTER đã sẵn sàng!')}render()}
+function renderList(){const q=$('#q').value.trim().toLowerCase();
+ $('#list').innerHTML=S.students.filter(s=>s.name.toLowerCase().includes(q)).map(s=>`<div class="st ${s.id===S.sel?'on':''}" onclick="pick('${s.id}')"><span>${lv(s).i}</span><b>${esc(s.name)}</b><i>${s.coins}🪙${s.spins?' '+s.spins+'🎟':''}</i></div>`).join('')||'<small style="opacity:.7;padding:8px">Chưa có học sinh. Bấm ⚙️ Giáo viên để thêm danh sách.</small>'}
+function renderSel(){const s=cur();
+ if(!s){$('#sel').innerHTML='<h3>🎯 Chọn một học sinh</h3><p style="opacity:.8">Bấm tên ở danh sách bên trái để bắt đầu.</p>';return}
+ const l=lv(s),nx=LV.find(x=>x.m>s.total);
+ $('#sel').innerHTML=`<div class="big">${esc(s.name)}</div><span class="badge" style="color:${l.c};border-color:${l.c};box-shadow:0 0 12px ${l.c}88">${l.i} ${l.n}</span>${nx?`<small style="display:block;opacity:.8;margin-top:3px">Còn ${nx.m-s.total} xu để lên ${nx.i} ${nx.n}</small>`:''}
+ <div class="stat"><div><b>${s.coins}</b><span>🪙 Xu hiện có</span></div><div><b>${s.spins}</b><span>🎟 Lượt quay</span></div></div>
+ <div class="row"><button class="btn g" style="flex:1" onclick="buy(false)">ĐỔI 5 XU LẤY 1 LƯỢT</button></div>
+ <div class="row"><button class="btn s" onclick="buy(true)">Đổi tất cả (${Math.floor(s.coins/5)} lượt)</button><button class="btn p" style="flex:1" onclick="spin()" ${spinning?'disabled':''}>🎰 QUAY ĐẶC QUYỀN</button></div>
+ <div class="row"><input id="qa" type="number" min="1" value="1" style="width:70px"><button class="btn s" onclick="quick(1)">+ Cộng xu</button><button class="btn s r" onclick="quick(-1)">− Trừ xu</button></div>
+ <div id="note"></div>`}
+function renderSide(){
+ if(tabNo==1){const r=[...S.students].sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name,'vi')).slice(0,15);
+  $('#side').innerHTML=r.map((s,i)=>`<div class="rk"><span>${['🥇','🥈','🥉'][i]||i+1+'.'}</span><b>${esc(s.name)}</b><span>${lv(s).i}</span><i>${s.total} xu</i></div>`).join('')||'<small>Chưa có dữ liệu.</small>'}
+ else{$('#side').innerHTML=S.history.slice(0,60).map(h=>{const d=new Date(h.t),tm=d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+  let ex='';if(h.type=='spin'){ex=h.rest?' <small>↩ Đã hoàn lượt</small>':h.done?' <small>✔ Đã nhận thưởng</small>':` <button class="btn s g" onclick="hdone('${h.id}')">✔ Xác nhận</button> <button class="btn s r" onclick="restore('${h.id}')">↩ Hoàn lượt</button>`}
+  return `<div class="hs"><b>${esc(h.name)}</b>: ${esc(h.txt)}${ex}<small>${tm}</small></div>`}).join('')||'<small>Chưa có lịch sử.</small>'}
+ $('#t1').className='btn'+(tabNo==1?'':' off');$('#t2').className='btn'+(tabNo==2?'':' off')}
+function tab(n){tabNo=n;renderSide()}
+function render(){renderList();renderSel();renderSide();if($('#tch').classList.contains('on'))renderT()}
+/* ---------- giáo viên ---------- */
+function openT(){$('#tch').classList.add('on');renderT()}
+function tt(n){[1,2,3].forEach(i=>$('#T'+i).style.display=i==n?'':'none');document.querySelectorAll('#tch .tabs .btn').forEach((b,i)=>b.className='btn'+(i+1==n?'':' off'))}
+function renderT(){
+ $('#tbl').innerHTML='<table><tr><th></th><th>Họ tên</th><th>Xu</th><th>Lượt</th><th></th></tr>'+S.students.map(s=>`<tr><td><input type="checkbox" class="ck" value="${s.id}" style="width:auto"></td><td><input value="${esc(s.name)}" onchange="ren('${s.id}',this.value)"></td><td>${s.coins}</td><td>${s.spins}</td><td><button class="btn s" onclick="adj('${s.id}',1)">+1</button> <button class="btn s r" onclick="adj('${s.id}',-1)">−1</button> <button class="btn s r" onclick="del('${s.id}')">🗑</button></td></tr>`).join('')+'</table>';
+ $('#pgs').innerHTML=S.prizes.map((p,i)=>`<div class="pg"><div style="font-size:32px">${p.i}</div><div><input value="${esc(p.n)}" onchange="S.prizes[${i}].n=this.value;save();draw()"><input value="${esc(p.d)}" onchange="S.prizes[${i}].d=this.value;save()" style="margin-top:4px"></div><div>Xu thưởng<input type="number" min="0" value="${p.b}" onchange="S.prizes[${i}].b=Math.max(0,parseInt(this.value)||0);save()"><label><input type="checkbox" style="width:auto" ${p.f?'checked':''} onchange="S.prizes[${i}].f=this.checked?1:0;save()"> +1 lượt</label></div></div>`).join('')}
+function ren(id,v){const s=S.students.find(x=>x.id===id);v=v.trim();if(s&&v){s.name=v;save();renderList();renderSel()}}
+function del(id){const s=S.students.find(x=>x.id===id);if(s&&confirm('Xóa '+s.name+'?')){S.students=S.students.filter(x=>x.id!==id);if(S.sel===id)S.sel=null;save();render()}}
+function mk(n){return{id:uid(),name:n,coins:0,spins:0,total:0}}
+function addList(a){const have=new Set(S.students.map(s=>s.name.toLowerCase()));let k=0;a.forEach(n=>{n=String(n).trim().replace(/\s+/g,' ');if(n&&!have.has(n.toLowerCase())){have.add(n.toLowerCase());S.students.push(mk(n));k++}});save();render();toast('Đã thêm '+k+' học sinh');return k}
+function addNames(){addList($('#names').value.split(/\n/));$('#names').value=''}
+function bulk(sign){const ids=[...document.querySelectorAll('.ck:checked')].map(c=>c.value),v=Math.max(1,parseInt($('#bAmt').value)||1);if(!ids.length){toast('Hãy tick chọn học sinh trước.');return}ids.forEach(id=>adj(id,sign*v,'hàng loạt'));toast((sign>0?'Đã cộng ':'Đã trừ ')+v+' xu cho '+ids.length+' học sinh')}
+function rows2names(rows){const out=[];rows.forEach(r=>{const c=(Array.isArray(r)?r:[r]).map(x=>String(x==null?'':x).trim()).filter(Boolean);const nm=c.find(x=>isNaN(Number(x.replace(',','.'))));if(nm&&!/^(stt|họ|ho |tên|ten|name|họ và tên|danh sách)/i.test(nm))out.push(nm)});return out}
+function imp(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader(),isX=/\.xlsx?$/i.test(f.name);
+ rd.onerror=()=>toast('Không đọc được file.');
+ if(isX){if(!window.XLSX){toast('Chưa có thư viện Excel (cần Internet). Hãy lưu file thành .csv rồi tải lại.',5000);inp.value='';return}
+  rd.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});addList(rows2names(rows))}catch(x){toast('File Excel không hợp lệ.')}inp.value=''};rd.readAsArrayBuffer(f)}
+ else{rd.onload=e=>{const t=String(e.target.result).replace(/^\uFEFF/,'');addList(rows2names(t.split(/\r?\n/).map(l=>l.split(/[,;\t]/))));inp.value=''};rd.readAsText(f,'UTF-8')}}
+function exp(){const A=[['STT','Họ và tên','Xu hiện có','Lượt quay','Tổng xu tích lũy','Cấp bậc']].concat(S.students.map((s,i)=>[i+1,s.name,s.coins,s.spins,s.total,lv(s).n]));
+ const H=[['Thời gian','Học sinh','Nội dung','Trạng thái']].concat(S.history.map(h=>[new Date(h.t).toLocaleString('vi-VN'),h.name,h.txt,h.type=='spin'?(h.rest?'Đã hoàn lượt':h.done?'Đã nhận':'Chưa xác nhận'):'']));
+ if(window.XLSX){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(A),'Xu học sinh');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(H),'Lịch sử');XLSX.writeFile(wb,'IT_MASTER_xu.xlsx')}
+ else{const csv='\uFEFF'+A.concat([[]],H).map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='IT_MASTER_xu.csv';a.click();toast('Không có thư viện Excel – đã xuất file CSV (mở được bằng Excel).',4500)}}
+function resetTerm(){if(confirm('Bắt đầu học kỳ mới? Xu, lượt quay và lịch sử sẽ bị xóa, danh sách học sinh được giữ lại.')){S.students.forEach(s=>{s.coins=0;s.spins=0;s.total=0});S.history=[];save();render()}}
+function wipe(){if(confirm('Xóa TOÀN BỘ dữ liệu (học sinh, xu, lịch sử, phần thưởng)?')){const m=S.music,f=S.fx;S={students:[],history:[],prizes:DEF.map(p=>({...p})),fx:f,music:m,sel:null};save();render();draw()}}
+function defPrizes(){if(confirm('Khôi phục 12 phần thưởng mặc định?')){S.prizes=DEF.map(p=>({...p}));save();renderT();draw()}}
+if(S.fx===undefined)S.fx=true;
+ui();render();draw();
+document.fonts&&document.fonts.ready.then(draw);
+addEventListener('click',()=>{if(S.music&&!mTimer)music()},{once:true});
+</script>
+</body>
+</html>
